@@ -24,6 +24,7 @@ Summary:        boot animation, logger and I/O multiplexer - Regolith theme
 Requires:       plymouth
 Requires:       plymouth-plugin-label
 Provides:       plymouth-theme
+Conflicts:      plymouth < 0.9.2
 
 %description -n plymouth-theme-regolith-logo
 Plymouth provides a boot-time I/O multiplexing framework - the most obvious
@@ -47,5 +48,5 @@ password prompts for encrypted file systems.
 /usr/share/plymouth/themes/ubuntu-regolith-logo
 
 %changelog
-* Fri Nov 20 2026 Joseph Moon <joemoonmeta@meta.com> - 1.2.3-1
+* Sat Dec 05 2026 Joseph Moon <joemoonmeta@meta.com> - 1.2.3-1
 - Initial Fedora packaging generated from debian/ (Regolith Fedora POC)
