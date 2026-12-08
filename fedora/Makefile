@@ -29,8 +29,10 @@ check:
 
 .PHONY: install-plymouth-theme-regolith-logo
 install-plymouth-theme-regolith-logo:
-	$(INSTALL) -d "$(DESTDIR)/usr/share/plymouth/themes"
-	$(CP) usr/share/plymouth/themes/ubuntu-regolith-logo "$(DESTDIR)/usr/share/plymouth/themes/"
+	$(INSTALL) -d "$(DESTDIR)/usr/share/plymouth/themes/regolith"
+	tar -C usr/share/plymouth/themes/ubuntu-regolith-logo -cf - --exclude='./ubuntu-regolith-logo.plymouth' --exclude='./ubuntu-regolith-logo-scale-2.plymouth' --exclude='./ubuntu-regolith-logo.grub' . | tar -C "$(DESTDIR)/usr/share/plymouth/themes/regolith/" --no-same-owner -xf -
+	$(INSTALL) -d "$(DESTDIR)/usr/share/plymouth/themes/regolith"
+	$(CP) fedora/regolith.plymouth "$(DESTDIR)/usr/share/plymouth/themes/regolith/"
 	@$(MAKE) -f fedora/Makefile post-install
 
 .PHONY: install post-install

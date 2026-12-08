@@ -23,7 +23,11 @@ password prompts for encrypted file systems.
 Summary:        boot animation, logger and I/O multiplexer - Regolith theme
 Requires:       plymouth
 Requires:       plymouth-plugin-label
+Requires:       plymouth-plugin-script
+Requires(post): plymouth-scripts
+Requires(postun): plymouth-scripts
 Provides:       plymouth-theme
+Provides:       plymouth-theme-regolith = %{version}-%{release}
 Conflicts:      plymouth < 0.9.2
 
 %description -n plymouth-theme-regolith-logo
@@ -44,9 +48,29 @@ password prompts for encrypted file systems.
 %install
 %make_install -f fedora/Makefile PREFIX=%{_prefix} LIBDIR=%{_libdir} SYSCONFDIR=%{_sysconfdir}
 
+%post -n plymouth-theme-regolith-logo
+if [ ! -e /run/ostree-booted ] && [ ! -L /ostree ]; then
+    theme=$(sed -n 's/^Theme[[:blank:]]*=[[:blank:]]*\([^[:blank:]]*\).*/\1/p' %{_sysconfdir}/plymouth/plymouthd.conf 2>/dev/null | tail -n 1)
+    if [ $1 -eq 1 ] || [ "$theme" = ubuntu-regolith-logo ]; then
+        if %{_sbindir}/plymouth-set-default-theme regolith && [ -d /usr/lib/modules/$(uname -r) ]; then
+            %{_libexecdir}/plymouth/plymouth-update-initrd || :
+        fi
+    fi
+fi
+
+%postun -n plymouth-theme-regolith-logo
+if [ $1 -eq 0 ] && [ ! -e /run/ostree-booted ] && [ ! -L /ostree ]; then
+    theme=$(sed -n 's/^Theme[[:blank:]]*=[[:blank:]]*\([^[:blank:]]*\).*/\1/p' %{_sysconfdir}/plymouth/plymouthd.conf 2>/dev/null | tail -n 1)
+    if [ "$theme" = regolith ]; then
+        if %{_sbindir}/plymouth-set-default-theme --reset && [ -d /usr/lib/modules/$(uname -r) ]; then
+            %{_libexecdir}/plymouth/plymouth-update-initrd || :
+        fi
+    fi
+fi
+
 %files -n plymouth-theme-regolith-logo
-/usr/share/plymouth/themes/ubuntu-regolith-logo
+/usr/share/plymouth/themes/regolith
 
 %changelog
-* Sat Dec 05 2026 Joseph Moon <joemoonmeta@meta.com> - 1.2.3-1
+* Tue Dec 08 2026 Joseph Moon <joemoonmeta@meta.com> - 1.2.3-1
 - Initial Fedora packaging generated from debian/ (Regolith Fedora POC)
